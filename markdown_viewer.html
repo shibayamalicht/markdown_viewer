@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Markdown Viewer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f4ef;
+      --bg-soft: #fbfaf7;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-solid: #ffffff;
+      --ink: #1c1b18;
+      --muted: #6f6a60;
+      --faint: #a9a297;
+      --line: rgba(38, 35, 29, 0.12);
+      --accent: #695845;
+      --accent-ink: #fffaf2;
+      --shadow: 0 24px 70px rgba(58, 49, 38, 0.15);
+      --shadow-soft: 0 14px 36px rgba(58, 49, 38, 0.09);
+      --radius: 24px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
+      --article-width: 820px;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #15130f;
+      --bg-soft: #1d1a15;
+      --panel: rgba(30, 27, 22, 0.84);
+      --panel-solid: #211e19;
+      --ink: #f4efe6;
+      --muted: #b8afa3;
+      --faint: #877f73;
+      --line: rgba(255, 244, 225, 0.14);
+      --accent: #d6bf9c;
+      --accent-ink: #241c13;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
+      --shadow-soft: 0 16px 42px rgba(0, 0, 0, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(176, 143, 95, 0.22), transparent 34rem),
+        radial-gradient(circle at top right, rgba(78, 93, 106, 0.12), transparent 28rem),
+        linear-gradient(135deg, var(--bg), var(--bg-soft));
+    }
+
+    button, input, textarea { font: inherit; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      color: inherit;
+      background: transparent;
+    }
+
+    .app {
+      width: min(1480px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 26px 0 18px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .mark {
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--bg-soft);
+      box-shadow: var(--shadow-soft);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      line-height: 1;
+      letter-spacing: -0.035em;
+      font-weight: 760;
+    }
+
+    .brand p {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 38px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      color: var(--ink);
+      box-shadow: 0 1px 0 rgba(255,255,255,.28) inset;
+      backdrop-filter: blur(12px);
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .btn:hover { transform: translateY(-1px); border-color: rgba(105, 88, 69, .36); }
+    .btn:active { transform: translateY(0); }
+
+    .btn.primary {
+      background: var(--ink);
+      color: var(--bg-soft);
+      border-color: transparent;
+    }
+
+    [data-theme="dark"] .btn.primary {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px minmax(0, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .side {
+      position: sticky;
+      top: 22px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(16px);
+      overflow: hidden;
+    }
+
+    .dropzone {
+      padding: 20px;
+    }
+
+    .drop-target {
+      position: relative;
+      min-height: 168px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 22px;
+      border: 1.4px dashed rgba(105, 88, 69, 0.34);
+      border-radius: 20px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.14)),
+        rgba(105, 88, 69, 0.045);
+      transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+    }
+
+    [data-theme="dark"] .drop-target {
+      background: rgba(214, 191, 156, 0.06);
+      border-color: rgba(214, 191, 156, 0.28);
+    }
+
+    .drop-target.is-dragging {
+      border-color: var(--accent);
+      background: rgba(105, 88, 69, 0.11);
+      transform: scale(1.01);
+    }
+
+    .drop-target input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .upload-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 14px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--panel-solid);
+      border: 1px solid var(--line);
+      box-shadow: 0 10px 24px rgba(58,49,38,.08);
+      color: var(--accent);
+    }
+
+    .drop-title {
+      margin: 0 0 7px;
+      font-weight: 760;
+      letter-spacing: -0.02em;
+    }
+
+    .drop-help {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 0.91rem;
+    }
+
+    .info {
+      padding: 18px 20px;
+    }
+
+    .section-title {
+      margin: 0 0 14px;
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--faint);
+      font-weight: 800;
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .meta-row:last-child { border-bottom: 0; }
+
+    .meta-row span:first-child {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .meta-row strong {
+      text-align: right;
+      font-size: 0.92rem;
+      font-weight: 720;
+      overflow-wrap: anywhere;
+    }
+
+    .source-wrap {
+      display: none;
+      padding: 0;
+    }
+
+    .source-wrap.is-visible { display: block; }
+
+    .source-editor {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      border: 0;
+      outline: 0;
+      padding: 18px 20px;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 0.86rem;
+      line-height: 1.72;
+    }
+
+    .viewer-shell {
+      min-width: 0;
+    }
+
+    .viewer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .file-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel);
+      max-width: 100%;
+    }
+
+    .file-name b {
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .reading-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .range {
+      width: 126px;
+      accent-color: var(--accent);
+    }
+
+    .article-card {
+      position: relative;
+      min-height: 72vh;
+      border: 1px solid var(--line);
+      border-radius: 30px;
+      background: var(--panel-solid);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .article-frame {
+      max-width: var(--article-width);
+      margin: 0 auto;
+      padding: clamp(34px, 6vw, 76px) clamp(24px, 6vw, 74px);
+    }
+
+    .article {
+      font-family: var(--serif);
+      line-height: 1.95;
+      font-size: clamp(1.03rem, 1.7vw, 1.15rem);
+      letter-spacing: 0.01em;
+      word-break: normal;
+      overflow-wrap: anywhere;
+    }
+
+    .article > *:first-child { margin-top: 0; }
+    .article > *:last-child { margin-bottom: 0; }
+
+    .article h1,
+    .article h2,
+    .article h3,
+    .article h4,
+    .article h5,
+    .article h6 {
+      font-family: var(--sans);
+      line-height: 1.28;
+      letter-spacing: -0.035em;
+      margin: 2.25em 0 0.72em;
+      font-weight: 820;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .article h1 {
+      font-size: clamp(2.05rem, 5vw, 3.35rem);
+      margin-top: 0;
+      padding-bottom: 0.42em;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .article h2 {
+      font-size: clamp(1.55rem, 3vw, 2.18rem);
+      padding-bottom: 0.35em;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .article h3 { font-size: clamp(1.25rem, 2vw, 1.55rem); }
+    .article h4 { font-size: 1.1rem; letter-spacing: -0.015em; }
+    .article h5, .article h6 { font-size: 0.98rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+
+    .article p { margin: 1.06em 0; }
+
+    .article a {
+      color: var(--accent);
+      text-decoration-thickness: 0.08em;
+      text-underline-offset: 0.18em;
+    }
+
+    .article strong {
+      font-weight: 780;
+    }
+
+    .article em {
+      font-style: italic;
+    }
+
+    .article code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      padding: 0.15em 0.38em;
+      border-radius: 8px;
+      background: rgba(105, 88, 69, 0.10);
+      border: 1px solid rgba(105, 88, 69, 0.12);
+    }
+
+    [data-theme="dark"] .article code {
+      background: rgba(214, 191, 156, 0.12);
+      border-color: rgba(214, 191, 156, 0.16);
+    }
+
+    .article pre {
+      position: relative;
+      margin: 1.45em 0;
+      padding: 18px 20px;
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #181613;
+      color: #f4efe6;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+      line-height: 1.68;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+
+    .article pre code {
+      display: block;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: inherit;
+      font-size: inherit;
+    }
+
+    .article blockquote {
+      margin: 1.45em 0;
+      padding: 0.78em 1.18em;
+      border-left: 4px solid var(--accent);
+      border-radius: 0 18px 18px 0;
+      background: rgba(105, 88, 69, 0.075);
+      color: var(--ink);
+    }
+
+    [data-theme="dark"] .article blockquote {
+      background: rgba(214, 191, 156, 0.09);
+    }
+
+    .article blockquote p { margin: 0.72em 0; }
+
+    .article ul,
+    .article ol {
+      margin: 1.05em 0 1.05em 1.35em;
+      padding: 0;
+    }
+
+    .article li {
+      margin: 0.42em 0;
+      padding-left: 0.22em;
+    }
+
+    .article li::marker { color: var(--accent); font-weight: 700; }
+
+    .article hr {
+      border: 0;
+      height: 1px;
+      margin: 2.2em 0;
+      background: linear-gradient(90deg, transparent, var(--line), transparent);
+    }
+
+    .article img {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      margin: 1.45em auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .article table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin: 1.45em 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      line-height: 1.55;
+    }
+
+    .article th,
+    .article td {
+      padding: 0.78em 0.9em;
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    .article th:last-child,
+    .article td:last-child { border-right: 0; }
+    .article tr:last-child td { border-bottom: 0; }
+
+    .article th {
+      background: rgba(105, 88, 69, 0.08);
+      text-align: left;
+      font-weight: 760;
+    }
+
+    [data-theme="dark"] .article th {
+      background: rgba(214, 191, 156, 0.10);
+    }
+
+    .frontmatter {
+      margin: 0 0 2rem;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(105, 88, 69, 0.055);
+      font-family: var(--sans);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .frontmatter dl {
+      margin: 0;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.52rem 1rem;
+    }
+
+    .frontmatter dt {
+      font-weight: 780;
+      color: var(--ink);
+    }
+
+    .frontmatter dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .empty-note {
+      min-height: 54vh;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      color: var(--muted);
+      font-family: var(--sans);
+    }
+
+    .empty-note h2 {
+      margin: 0 0 0.6rem;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      color: var(--ink);
+    }
+
+    .empty-note p { margin: 0; max-width: 34rem; line-height: 1.75; }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 20;
+      display: none;
+      max-width: min(360px, calc(100vw - 40px));
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--ink);
+      color: var(--bg-soft);
+      box-shadow: var(--shadow);
+      font-size: 0.91rem;
+    }
+
+    .toast.is-visible { display: block; animation: rise 0.22s ease both; }
+
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .side { position: static; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .toolbar { justify-content: flex-start; }
+      .article-card { border-radius: 24px; }
+    }
+
+    @media (max-width: 640px) {
+      .app { width: min(100% - 22px, 1480px); padding-top: 14px; }
+      .toolbar { width: 100%; }
+      .btn { flex: 1 1 auto; justify-content: center; }
+      .viewer-header { align-items: flex-start; flex-direction: column; }
+      .reading-controls { width: 100%; justify-content: space-between; }
+      .range { flex: 1; }
+      .article-frame { padding: 28px 18px; }
+      .article { font-size: 1rem; line-height: 1.88; }
+      .article table { display: block; overflow-x: auto; white-space: nowrap; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .topbar, .side, .viewer-header, footer, .toast { display: none !important; }
+      .app { width: 100%; padding: 0; }
+      .grid { display: block; }
+      .article-card { border: 0; box-shadow: none; border-radius: 0; }
+      .article-frame { max-width: none; padding: 0; }
+      .article { color: #111; font-size: 11.5pt; line-height: 1.8; }
+      .article a { color: #111; }
+      .article pre { white-space: pre-wrap; border: 1px solid #ddd; background: #f7f7f7; color: #111; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar" aria-label="Application header">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">M</div>
+        <div>
+          <h1>Markdown Viewer</h1>
+          <p>Read local .md files as clean, polished prose.</p>
+        </div>
+      </div>
+      <nav class="toolbar" aria-label="Viewer controls">
+        <button class="btn primary" id="openButton" type="button">Open Markdown</button>
+        <button class="btn" id="themeButton" type="button">Dark Mode</button>
+        <button class="btn" id="sourceButton" type="button">Show Source</button>
+        <button class="btn" id="printButton" type="button">Print</button>
+        <button class="btn" id="clearButton" type="button">Clear</button>
+      </nav>
+    </header>
+
+    <main class="grid">
+      <aside class="side" aria-label="Sidebar">
+        <section class="card dropzone">
+          <div class="drop-target" id="dropTarget">
+            <input id="fileInput" type="file" accept=".md,.markdown,.mdown,.mkd,text/markdown,text/plain" aria-label="Choose a Markdown file" />
+            <div>
+              <div class="upload-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 16V4m0 0 4.5 4.5M12 4 7.5 8.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M4.75 15.25v2.5A2.25 2.25 0 0 0 7 20h10a2.25 2.25 0 0 0 2.25-2.25v-2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <p class="drop-title">Drop a Markdown file</p>
+              <p class="drop-help">or click here to choose a local .md file. The file stays in your browser.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card info" aria-label="Document information">
+          <h2 class="section-title">Document</h2>
+          <div class="meta-list">
+            <div class="meta-row"><span>File</span><strong id="metaFile">No file loaded</strong></div>
+            <div class="meta-row"><span>Characters</span><strong id="metaChars">0</strong></div>
+            <div class="meta-row"><span>Headings</span><strong id="metaHeadings">0</strong></div>
+            <div class="meta-row"><span>Reading time</span><strong id="metaReading">0 min</strong></div>
+          </div>
+        </section>
+
+        <section class="card source-wrap" id="sourceWrap" aria-label="Markdown source editor">
+          <textarea class="source-editor" id="sourceEditor" spellcheck="false" aria-label="Markdown source"></textarea>
+        </section>
+      </aside>
+
+      <section class="viewer-shell" aria-label="Markdown preview">
+        <div class="viewer-header">
+          <div class="file-name" title="Current document">
+            <span aria-hidden="true">📄</span>
+            <b id="currentName">Untitled document</b>
+          </div>
+          <div class="reading-controls">
+            <span>Reader width</span>
+            <input class="range" id="widthRange" type="range" min="680" max="1040" value="820" aria-label="Reader width" />
+          </div>
+        </div>
+
+        <article class="article-card">
+          <div class="article-frame">
+            <div class="article" id="preview" aria-live="polite"></div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>©︎2026　しばやま</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const fileInput = document.getElementById('fileInput');
+      const openButton = document.getElementById('openButton');
+      const dropTarget = document.getElementById('dropTarget');
+      const preview = document.getElementById('preview');
+      const sourceWrap = document.getElementById('sourceWrap');
+      const sourceEditor = document.getElementById('sourceEditor');
+      const sourceButton = document.getElementById('sourceButton');
+      const themeButton = document.getElementById('themeButton');
+      const printButton = document.getElementById('printButton');
+      const clearButton = document.getElementById('clearButton');
+      const widthRange = document.getElementById('widthRange');
+      const currentName = document.getElementById('currentName');
+      const metaFile = document.getElementById('metaFile');
+      const metaChars = document.getElementById('metaChars');
+      const metaHeadings = document.getElementById('metaHeadings');
+      const metaReading = document.getElementById('metaReading');
+      const toast = document.getElementById('toast');
+
+      const sampleMarkdown = `# Welcome to Markdown Viewer\n\nDrop a local Markdown file into the panel on the left, or click **Open Markdown** to choose a file. This tool renders Markdown as a clean article-style document directly in your browser.\n\n## Supported blocks\n\n- Headings, paragraphs, emphasis, links, and images\n- Ordered and unordered lists\n- Blockquotes and horizontal rules\n- Fenced code blocks\n- Basic Markdown tables\n\n> The loaded file is processed locally. Nothing is uploaded.\n\n### Example table\n\n| Feature | Status |\n| --- | --- |\n| Local file reading | Supported |\n| Clean typography | Supported |\n| Single HTML file | Supported |\n\n\`\`\`js\nconst message = \"Beautiful Markdown, rendered locally.\";\nconsole.log(message);\n\`\`\`\n`;
+
+      let activeFileName = 'Sample document';
+      let debounceTimer = null;
+
+      function escapeHtml(value) {
+        return String(value ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function escapeAttr(value) {
+        return escapeHtml(value).replace(/`/g, '&#96;');
+      }
+
+      function sanitizeUrl(url, kind = 'link') {
+        const raw = String(url ?? '').trim();
+        const compact = raw.replace(/[\u0000-\u001F\s]+/g, '').toLowerCase();
+        const safeLink = compact.startsWith('http://') || compact.startsWith('https://') || compact.startsWith('mailto:') || compact.startsWith('tel:') || compact.startsWith('#');
+        const safeImage = safeLink || compact.startsWith('data:image/') || compact.startsWith('blob:');
+        return (kind === 'image' ? safeImage : safeLink) ? raw : '#';
+      }
+
+      function slugify(text, used) {
+        const base = String(text)
+          .toLowerCase()
+          .replace(/<[^>]*>/g, '')
+          .replace(/[\s\u3000]+/g, '-')
+          .replace(/[!"#$%&'()*+,./:;<=>?@[\\\]^`{|}~]/g, '')
+          .replace(/^-+|-+$/g, '') || 'section';
+        let slug = base;
+        let count = 2;
+        while (used.has(slug)) slug = `${base}-${count++}`;
+        used.add(slug);
+        return slug;
+      }
+
+      function renderInline(input) {
+        let text = String(input ?? '');
+        const codeTokens = [];
+        text = text.replace(/`([^`]+?)`/g, (_, code) => {
+          const id = codeTokens.length;
+          codeTokens.push(`<code>${escapeHtml(code)}</code>`);
+          return `\uE000INLINECODE${id}\uE001`;
+        });
+
+        let html = escapeHtml(text);
+
+        html = html.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, alt, src, title) => {
+          const safe = sanitizeUrl(src, 'image');
+          const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
+          return `<img src="${escapeAttr(safe)}" alt="${escapeAttr(alt)}"${titleAttr}>`;
+        });
+
+        html = html.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, label, href, title) => {
+          const safe = sanitizeUrl(href, 'link');
+          const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
+          const external = safe.startsWith('http://') || safe.startsWith('https://');
+          const rel = external ? ' target="_blank" rel="noopener noreferrer"' : '';
+          return `<a href="${escapeAttr(safe)}"${titleAttr}${rel}>${label}</a>`;
+        });
+
+        html = html.replace(/(^|[\s>])((?:https?:\/\/)[^\s<]+)/g, (match, lead, url) => {
+          const clean = url.replace(/[),.;:!?]+$/, '');
+          const trailing = url.slice(clean.length);
+          return `${lead}<a href="${escapeAttr(clean)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clean)}</a>${escapeHtml(trailing)}`;
+        });
+
+        html = html
+          .replace(/\*\*([^*]+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/__([^_]+?)__/g, '<strong>$1</strong>')
+          .replace(/~~([^~]+?)~~/g, '<del>$1</del>')
+          .replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<em>$2</em>')
+          .replace(/(^|[^_])_([^_\n]+?)_/g, '$1<em>$2</em>');
+
+        codeTokens.forEach((token, i) => {
+          html = html.split(`\uE000INLINECODE${i}\uE001`).join(token);
+        });
+
+        return html;
+      }
+
+      function isTableSeparator(line) {
+        return /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)+\|?\s*$/.test(line);
+      }
+
+      function splitTableRow(line) {
+        let value = line.trim();
+        if (value.startsWith('|')) value = value.slice(1);
+        if (value.endsWith('|')) value = value.slice(0, -1);
+        return value.split('|').map(cell => cell.trim());
+      }
+
+      function parseFrontMatter(lines, start) {
+        if (lines[start] !== '---') return { html: '', next: start };
+        const end = lines.findIndex((line, index) => index > start && line === '---');
+        if (end < 0) return { html: '', next: start };
+
+        const rows = lines.slice(start + 1, end)
+          .map(line => {
+            const match = line.match(/^([^:]+):\s*(.*)$/);
+            if (!match) return null;
+            return `<dt>${escapeHtml(match[1].trim())}</dt><dd>${renderInline(match[2].trim())}</dd>`;
+          })
+          .filter(Boolean)
+          .join('');
+
+        return {
+          html: rows ? `<section class="frontmatter"><dl>${rows}</dl></section>` : '',
+          next: end + 1
+        };
+      }
+
+      function parseBlocks(markdown) {
+        const usedSlugs = new Set();
+        let lines = String(markdown ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+        const out = [];
+        let i = 0;
+
+        const fm = parseFrontMatter(lines, 0);
+        if (fm.next > 0) {
+          out.push(fm.html);
+          i = fm.next;
+        }
+
+        while (i < lines.length) {
+          let line = lines[i];
+
+          if (/^\s*$/.test(line)) { i++; continue; }
+
+          const fence = line.match(/^\s*(```|~~~)\s*([^`]*)\s*$/);
+          if (fence) {
+            const marker = fence[1];
+            const lang = fence[2] ? ` data-language="${escapeAttr(fence[2].trim())}"` : '';
+            const code = [];
+            i++;
+            while (i < lines.length && !new RegExp(`^\\s*${marker}\\s*$`).test(lines[i])) {
+              code.push(lines[i]);
+              i++;
+            }
+            if (i < lines.length) i++;
+            out.push(`<pre${lang}><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+            continue;
+          }
+
+          const heading = line.match(/^(#{1,6})\s+(.+?)\s*#*\s*$/);
+          if (heading) {
+            const level = heading[1].length;
+            const body = renderInline(heading[2]);
+            const id = slugify(heading[2], usedSlugs);
+            out.push(`<h${level} id="${escapeAttr(id)}">${body}</h${level}>`);
+            i++;
+            continue;
+          }
+
+          if (/^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(line)) {
+            out.push('<hr>');
+            i++;
+            continue;
+          }
+
+          if (/^\s*>/.test(line)) {
+            const quote = [];
+            while (i < lines.length && (/^\s*>/.test(lines[i]) || /^\s*$/.test(lines[i]))) {
+              quote.push(lines[i].replace(/^\s*>\s?/, ''));
+              i++;
+            }
+            out.push(`<blockquote>${parseBlocks(quote.join('\n'))}</blockquote>`);
+            continue;
+          }
+
+          if (i + 1 < lines.length && line.includes('|') && isTableSeparator(lines[i + 1])) {
+            const headers = splitTableRow(line);
+            const aligns = splitTableRow(lines[i + 1]).map(cell => {
+              const trimmed = cell.trim();
+              if (/^:-+:$/.test(trimmed)) return 'center';
+              if (/^-+:$/.test(trimmed)) return 'right';
+              return 'left';
+            });
+            i += 2;
+            const rows = [];
+            while (i < lines.length && lines[i].includes('|') && !/^\s*$/.test(lines[i])) {
+              rows.push(splitTableRow(lines[i]));
+              i++;
+            }
+            const thead = `<thead><tr>${headers.map((h, idx) => `<th style="text-align:${aligns[idx] || 'left'}">${renderInline(h)}</th>`).join('')}</tr></thead>`;
+            const tbody = rows.map(row => `<tr>${headers.map((_, idx) => `<td style="text-align:${aligns[idx] || 'left'}">${renderInline(row[idx] || '')}</td>`).join('')}</tr>`).join('');
+            out.push(`<table>${thead}<tbody>${tbody}</tbody></table>`);
+            continue;
+          }
+
+          const listMatch = line.match(/^\s*((?:[-*+])|(?:\d+[.)]))\s+(.+)$/);
+          if (listMatch) {
+            const ordered = /^\d/.test(listMatch[1]);
+            const tag = ordered ? 'ol' : 'ul';
+            const items = [];
+            while (i < lines.length) {
+              const m = lines[i].match(/^\s*((?:[-*+])|(?:\d+[.)]))\s+(.+)$/);
+              if (!m || /^\d/.test(m[1]) !== ordered) break;
+              items.push(`<li>${renderInline(m[2])}</li>`);
+              i++;
+            }
+            out.push(`<${tag}>${items.join('')}</${tag}>`);
+            continue;
+          }
+
+          const paragraph = [line.trim()];
+          i++;
+          while (i < lines.length) {
+            const next = lines[i];
+            const startsBlock = /^\s*$/.test(next)
+              || /^\s*(```|~~~)/.test(next)
+              || /^(#{1,6})\s+/.test(next)
+              || /^\s{0,3}([-*_])(?:\s*\2){2,}\s*$/.test(next)
+              || /^\s*>/.test(next)
+              || /^\s*((?:[-*+])|(?:\d+[.)]))\s+/.test(next)
+              || (i + 1 < lines.length && next.includes('|') && isTableSeparator(lines[i + 1]));
+            if (startsBlock) break;
+            paragraph.push(next.trim());
+            i++;
+          }
+          out.push(`<p>${renderInline(paragraph.join(' '))}</p>`);
+        }
+
+        return out.join('\n');
+      }
+
+      function getStats(markdown) {
+        const text = String(markdown ?? '');
+        const stripped = text
+          .replace(/```[\s\S]*?```/g, '')
+          .replace(/~~~[\s\S]*?~~~/g, '')
+          .replace(/[#*_~`>\[\]()+\-|:]/g, '')
+          .trim();
+        const chars = Array.from(stripped.replace(/\s+/g, '')).length;
+        const words = stripped.split(/\s+/).filter(Boolean).length;
+        const headings = (text.match(/^#{1,6}\s+/gm) || []).length;
+        const readingByChars = Math.ceil(chars / 650);
+        const readingByWords = Math.ceil(words / 220);
+        const reading = Math.max(1, Math.max(readingByChars, readingByWords));
+        return { chars, headings, reading };
+      }
+
+      function render(markdown, fileName = activeFileName) {
+        const html = parseBlocks(markdown);
+        preview.innerHTML = html || `<div class="empty-note"><div><h2>No content</h2><p>Open a Markdown file or paste Markdown source to preview it here.</p></div></div>`;
+        sourceEditor.value = markdown;
+        activeFileName = fileName;
+        currentName.textContent = fileName || 'Untitled document';
+        metaFile.textContent = fileName || 'Untitled document';
+        const stats = getStats(markdown);
+        metaChars.textContent = stats.chars.toLocaleString();
+        metaHeadings.textContent = stats.headings.toLocaleString();
+        metaReading.textContent = `${stats.reading} min`;
+      }
+
+      function readFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          render(text, file.name);
+          showToast(`Loaded: ${file.name}`);
+        };
+        reader.onerror = () => showToast('Could not read the selected file.');
+        reader.readAsText(file, 'utf-8');
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        window.clearTimeout(showToast.timer);
+        showToast.timer = window.setTimeout(() => toast.classList.remove('is-visible'), 2400);
+      }
+
+      function setTheme(mode) {
+        document.documentElement.dataset.theme = mode;
+        localStorage.setItem('markdown-viewer-theme', mode);
+        themeButton.textContent = mode === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+
+      const storedTheme = localStorage.getItem('markdown-viewer-theme');
+      if (storedTheme) {
+        setTheme(storedTheme);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        setTheme('dark');
+      } else {
+        setTheme('light');
+      }
+
+      openButton.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', event => readFile(event.target.files[0]));
+
+      ['dragenter', 'dragover'].forEach(type => {
+        dropTarget.addEventListener(type, event => {
+          event.preventDefault();
+          dropTarget.classList.add('is-dragging');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach(type => {
+        dropTarget.addEventListener(type, event => {
+          event.preventDefault();
+          dropTarget.classList.remove('is-dragging');
+        });
+      });
+
+      dropTarget.addEventListener('drop', event => {
+        const file = event.dataTransfer.files && event.dataTransfer.files[0];
+        readFile(file);
+      });
+
+      sourceButton.addEventListener('click', () => {
+        const visible = sourceWrap.classList.toggle('is-visible');
+        sourceButton.textContent = visible ? 'Hide Source' : 'Show Source';
+      });
+
+      sourceEditor.addEventListener('input', () => {
+        window.clearTimeout(debounceTimer);
+        debounceTimer = window.setTimeout(() => render(sourceEditor.value, activeFileName || 'Edited source'), 180);
+      });
+
+      themeButton.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+      });
+
+      printButton.addEventListener('click', () => window.print());
+
+      clearButton.addEventListener('click', () => {
+        activeFileName = 'Untitled document';
+        render('', activeFileName);
+        fileInput.value = '';
+        showToast('Cleared.');
+      });
+
+      widthRange.addEventListener('input', () => {
+        document.documentElement.style.setProperty('--article-width', `${widthRange.value}px`);
+      });
+
+      render(sampleMarkdown, activeFileName);
+    })();
+  </script>
+</body>
+</html>
