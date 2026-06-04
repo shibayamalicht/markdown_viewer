@@ -3,43 +3,69 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Markdown Viewer</title>
+  <meta name="theme-color" content="#0969da" />
+  <meta name="description" content="A single-file, dependency-free Markdown viewer. Beautiful, private, and fully offline. Your files never leave the browser." />
+  <title>Markdown Viewer v2.0</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='11' y='5' width='15' height='20' rx='2.6' fill='%2393c5fd'/%3E%3Crect x='8.5' y='6.6' width='15' height='20' rx='2.6' fill='%23bfdbfe'/%3E%3Crect x='6' y='8.2' width='16' height='20' rx='2.6' fill='%23ffffff' stroke='%230969da' stroke-width='1.5'/%3E%3Crect x='9' y='12.4' width='10' height='1.7' rx='0.85' fill='%230969da'/%3E%3Crect x='9' y='16.2' width='10' height='1.7' rx='0.85' fill='%2360a5fa'/%3E%3Crect x='9' y='20' width='6.5' height='1.7' rx='0.85' fill='%2360a5fa'/%3E%3C/svg%3E" />
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f4ef;
-      --bg-soft: #fbfaf7;
-      --panel: rgba(255, 255, 255, 0.82);
+      --bg: #e9f0fb;
+      --bg-soft: #f7faff;
+      --panel: rgba(255, 255, 255, 0.86);
       --panel-solid: #ffffff;
-      --ink: #1c1b18;
-      --muted: #6f6a60;
-      --faint: #a9a297;
-      --line: rgba(38, 35, 29, 0.12);
-      --accent: #695845;
-      --accent-ink: #fffaf2;
-      --shadow: 0 24px 70px rgba(58, 49, 38, 0.15);
-      --shadow-soft: 0 14px 36px rgba(58, 49, 38, 0.09);
-      --radius: 24px;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
-      --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Noto Serif JP", "Yu Mincho", "Hiragino Mincho ProN", Georgia, serif;
-      --article-width: 820px;
+      --ink: #1f2328;
+      --muted: #59636e;
+      --faint: #818b98;
+      --line: #d1d9e0;
+      --line-soft: #e4e9f0;
+      --accent: #0969da;
+      --accent-hover: #0a5cc0;
+      --accent-soft: rgba(9, 105, 218, 0.10);
+      --accent-ink: #ffffff;
+      --code-bg: #f6f8fa;
+      --code-ink: #1f2328;
+      --inline-code-bg: rgba(9, 105, 218, 0.09);
+      --tok-comment: #6e7781;
+      --tok-keyword: #cf222e;
+      --tok-string: #0a3069;
+      --tok-number: #0550ae;
+      --tok-builtin: #8250df;
+      --tok-fn: #8250df;
+      --shadow: 0 24px 70px rgba(9, 50, 120, 0.13);
+      --shadow-soft: 0 14px 36px rgba(9, 30, 66, 0.08);
+      --radius: 16px;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, "Helvetica Neue", Arial, sans-serif;
+      --article-width: 860px;
     }
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg: #15130f;
-      --bg-soft: #1d1a15;
-      --panel: rgba(30, 27, 22, 0.84);
-      --panel-solid: #211e19;
-      --ink: #f4efe6;
-      --muted: #b8afa3;
-      --faint: #877f73;
-      --line: rgba(255, 244, 225, 0.14);
-      --accent: #d6bf9c;
-      --accent-ink: #241c13;
-      --shadow: 0 24px 80px rgba(0, 0, 0, 0.36);
-      --shadow-soft: 0 16px 42px rgba(0, 0, 0, 0.24);
+      --bg: #0a1120;
+      --bg-soft: #0f1930;
+      --panel: rgba(20, 31, 53, 0.80);
+      --panel-solid: #0e1830;
+      --ink: #e6edf3;
+      --muted: #9aa7b6;
+      --faint: #6e7d90;
+      --line: #243349;
+      --line-soft: #1c2a40;
+      --accent: #4493f8;
+      --accent-hover: #6cabff;
+      --accent-soft: rgba(56, 139, 253, 0.16);
+      --accent-ink: #06101f;
+      --code-bg: #0b1626;
+      --code-ink: #d7e1ee;
+      --inline-code-bg: rgba(56, 139, 253, 0.15);
+      --tok-comment: #8b949e;
+      --tok-keyword: #ff7b72;
+      --tok-string: #a5d6ff;
+      --tok-number: #79c0ff;
+      --tok-builtin: #d2a8ff;
+      --tok-fn: #d2a8ff;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+      --shadow-soft: 0 16px 42px rgba(0, 0, 0, 0.4);
     }
 
     * { box-sizing: border-box; }
@@ -52,9 +78,9 @@
       font-family: var(--sans);
       color: var(--ink);
       background:
-        radial-gradient(circle at top left, rgba(176, 143, 95, 0.22), transparent 34rem),
-        radial-gradient(circle at top right, rgba(78, 93, 106, 0.12), transparent 28rem),
-        linear-gradient(135deg, var(--bg), var(--bg-soft));
+        radial-gradient(circle at top left, rgba(9, 105, 218, 0.11), transparent 34rem),
+        radial-gradient(circle at top right, rgba(56, 139, 253, 0.10), transparent 30rem),
+        linear-gradient(160deg, var(--bg), var(--bg-soft));
     }
 
     button, input, textarea { font: inherit; }
@@ -88,23 +114,23 @@
     }
 
     .mark {
-      width: 42px;
-      height: 42px;
-      border-radius: 16px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       display: grid;
       place-items: center;
-      background: var(--ink);
-      color: var(--bg-soft);
-      box-shadow: var(--shadow-soft);
-      font-weight: 700;
-      letter-spacing: -0.04em;
+      background: linear-gradient(150deg, #0a66d6, #2d7ff0 55%, #4ea2ff);
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(9, 105, 218, 0.36);
     }
+
+    .mark svg { width: 24px; height: 24px; display: block; }
 
     .brand h1 {
       margin: 0;
       font-size: clamp(1.05rem, 2vw, 1.35rem);
       line-height: 1;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.03em;
       font-weight: 760;
     }
 
@@ -112,6 +138,53 @@
       margin: 7px 0 0;
       color: var(--muted);
       font-size: 0.86rem;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .version {
+      position: relative;
+      isolation: isolate;
+      display: inline-flex;
+      align-items: center;
+      height: 19px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+      background: linear-gradient(135deg, #0a66d6, #4ea2ff);
+      box-shadow: 0 3px 10px rgba(9, 105, 218, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      overflow: hidden;
+      white-space: nowrap;
+      cursor: default;
+      user-select: none;
+    }
+
+    .version > span { position: relative; z-index: 1; }
+
+    .version::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.6) 50%, transparent 65%);
+      transform: translateX(-130%);
+      animation: version-sheen 5s ease-in-out infinite;
+    }
+
+    @keyframes version-sheen {
+      0%, 55% { transform: translateX(-130%); }
+      78%, 100% { transform: translateX(130%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .version::after { animation: none; }
     }
 
     .toolbar {
@@ -125,31 +198,30 @@
     .btn {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-height: 38px;
-      padding: 0 14px;
+      padding: 0 15px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 9px;
       background: var(--panel);
       color: var(--ink);
-      box-shadow: 0 1px 0 rgba(255,255,255,.28) inset;
+      font-weight: 560;
+      font-size: 0.9rem;
       backdrop-filter: blur(12px);
-      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
     }
 
-    .btn:hover { transform: translateY(-1px); border-color: rgba(105, 88, 69, .36); }
+    .btn:hover { transform: translateY(-1px); border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
     .btn:active { transform: translateY(0); }
 
     .btn.primary {
-      background: var(--ink);
-      color: var(--bg-soft);
+      background: var(--accent);
+      color: #fff;
       border-color: transparent;
+      box-shadow: 0 6px 16px rgba(9, 105, 218, 0.28);
     }
 
-    [data-theme="dark"] .btn.primary {
-      background: var(--accent);
-      color: var(--accent-ink);
-    }
+    .btn.primary:hover { background: var(--accent-hover); color: #fff; border-color: transparent; }
 
     .grid {
       display: grid;
@@ -185,22 +257,22 @@
       place-items: center;
       text-align: center;
       padding: 22px;
-      border: 1.4px dashed rgba(105, 88, 69, 0.34);
-      border-radius: 20px;
+      border: 1.4px dashed rgba(9, 105, 218, 0.36);
+      border-radius: 13px;
       background:
-        linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0.14)),
-        rgba(105, 88, 69, 0.045);
+        linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.16)),
+        rgba(9, 105, 218, 0.045);
       transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
     }
 
     [data-theme="dark"] .drop-target {
-      background: rgba(214, 191, 156, 0.06);
-      border-color: rgba(214, 191, 156, 0.28);
+      background: rgba(56, 139, 253, 0.07);
+      border-color: rgba(56, 139, 253, 0.32);
     }
 
     .drop-target.is-dragging {
       border-color: var(--accent);
-      background: rgba(105, 88, 69, 0.11);
+      background: rgba(9, 105, 218, 0.13);
       transform: scale(1.01);
     }
 
@@ -215,19 +287,19 @@
       width: 48px;
       height: 48px;
       margin: 0 auto 14px;
-      border-radius: 18px;
+      border-radius: 14px;
       display: grid;
       place-items: center;
       background: var(--panel-solid);
       border: 1px solid var(--line);
-      box-shadow: 0 10px 24px rgba(58,49,38,.08);
+      box-shadow: 0 10px 24px rgba(9, 50, 120, 0.10);
       color: var(--accent);
     }
 
     .drop-title {
       margin: 0 0 7px;
-      font-weight: 760;
-      letter-spacing: -0.02em;
+      font-weight: 720;
+      letter-spacing: -0.01em;
     }
 
     .drop-help {
@@ -261,7 +333,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 10px 0;
-      border-bottom: 1px solid var(--line);
+      border-bottom: 1px solid var(--line-soft);
     }
 
     .meta-row:last-child { border-bottom: 0; }
@@ -318,9 +390,9 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
-      padding: 8px 12px;
+      padding: 8px 13px;
       border: 1px solid var(--line);
-      border-radius: 999px;
+      border-radius: 9px;
       background: var(--panel);
       max-width: 100%;
     }
@@ -350,7 +422,7 @@
       position: relative;
       min-height: 72vh;
       border: 1px solid var(--line);
-      border-radius: 30px;
+      border-radius: 18px;
       background: var(--panel-solid);
       box-shadow: var(--shadow);
       overflow: hidden;
@@ -359,96 +431,108 @@
     .article-frame {
       max-width: var(--article-width);
       margin: 0 auto;
-      padding: clamp(34px, 6vw, 76px) clamp(24px, 6vw, 74px);
+      padding: clamp(32px, 5vw, 64px) clamp(24px, 6vw, 68px);
     }
 
     .article {
-      font-family: var(--serif);
-      line-height: 1.95;
-      font-size: clamp(1.03rem, 1.7vw, 1.15rem);
-      letter-spacing: 0.01em;
-      word-break: normal;
+      font-family: var(--sans);
+      line-height: 1.7;
+      font-size: 16px;
+      color: var(--ink);
+      word-wrap: break-word;
       overflow-wrap: anywhere;
     }
 
     .article > *:first-child { margin-top: 0; }
     .article > *:last-child { margin-bottom: 0; }
 
-    .article h1,
-    .article h2,
-    .article h3,
-    .article h4,
-    .article h5,
-    .article h6 {
+    .article :is(h1, h2, h3, h4, h5, h6) {
+      position: relative;
       font-family: var(--sans);
-      line-height: 1.28;
-      letter-spacing: -0.035em;
-      margin: 2.25em 0 0.72em;
-      font-weight: 820;
+      line-height: 1.25;
+      margin: 24px 0 16px;
+      font-weight: 660;
       color: var(--ink);
+      scroll-margin-top: 24px;
       text-wrap: balance;
     }
 
     .article h1 {
-      font-size: clamp(2.05rem, 5vw, 3.35rem);
-      margin-top: 0;
-      padding-bottom: 0.42em;
+      font-size: 2em;
+      padding-bottom: 0.3em;
       border-bottom: 1px solid var(--line);
     }
 
     .article h2 {
-      font-size: clamp(1.55rem, 3vw, 2.18rem);
-      padding-bottom: 0.35em;
+      font-size: 1.5em;
+      padding-bottom: 0.3em;
       border-bottom: 1px solid var(--line);
     }
 
-    .article h3 { font-size: clamp(1.25rem, 2vw, 1.55rem); }
-    .article h4 { font-size: 1.1rem; letter-spacing: -0.015em; }
-    .article h5, .article h6 { font-size: 0.98rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+    .article h3 { font-size: 1.25em; }
+    .article h4 { font-size: 1em; }
+    .article h5 { font-size: 0.875em; }
+    .article h6 { font-size: 0.85em; color: var(--muted); }
 
-    .article p { margin: 1.06em 0; }
+    .article .anchor {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -0.95em;
+      width: 0.95em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--faint);
+      opacity: 0;
+      text-decoration: none;
+      transition: opacity 0.12s ease, color 0.12s ease;
+    }
+
+    .article .anchor:hover { color: var(--accent); }
+    .article :is(h1, h2, h3, h4, h5, h6):hover .anchor,
+    .article .anchor:focus-visible { opacity: 1; }
+    .article .anchor svg { width: 16px; height: 16px; }
+
+    .article p { margin: 0 0 16px; }
 
     .article a {
       color: var(--accent);
-      text-decoration-thickness: 0.08em;
-      text-underline-offset: 0.18em;
+      text-decoration: none;
     }
 
-    .article strong {
-      font-weight: 780;
-    }
+    .article a:hover { text-decoration: underline; }
 
-    .article em {
-      font-style: italic;
-    }
+    .article strong { font-weight: 700; }
+    .article em { font-style: italic; }
+    .article del { color: var(--muted); }
 
     .article code {
       font-family: var(--mono);
-      font-size: 0.86em;
-      padding: 0.15em 0.38em;
-      border-radius: 8px;
-      background: rgba(105, 88, 69, 0.10);
-      border: 1px solid rgba(105, 88, 69, 0.12);
+      font-size: 85%;
+      padding: 0.2em 0.4em;
+      border-radius: 6px;
+      background: var(--inline-code-bg);
     }
 
-    [data-theme="dark"] .article code {
-      background: rgba(214, 191, 156, 0.12);
-      border-color: rgba(214, 191, 156, 0.16);
+    .code-wrap {
+      position: relative;
+      margin: 0 0 16px;
     }
+
+    .code-wrap pre { margin: 0; }
 
     .article pre {
-      position: relative;
-      margin: 1.45em 0;
-      padding: 18px 20px;
+      margin: 0 0 16px;
+      padding: 16px;
       overflow: auto;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      background: #181613;
-      color: #f4efe6;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
-      line-height: 1.68;
+      border-radius: 8px;
+      border: 1px solid var(--line-soft);
+      background: var(--code-bg);
+      color: var(--code-ink);
+      line-height: 1.55;
       font-family: var(--mono);
-      font-size: 0.88rem;
+      font-size: 85%;
     }
 
     .article pre code {
@@ -461,94 +545,163 @@
       font-size: inherit;
     }
 
+    .tok-comment { color: var(--tok-comment); font-style: italic; }
+    .tok-keyword { color: var(--tok-keyword); }
+    .tok-string  { color: var(--tok-string); }
+    .tok-number  { color: var(--tok-number); }
+    .tok-literal { color: var(--tok-number); }
+    .tok-builtin { color: var(--tok-builtin); }
+    .tok-fn      { color: var(--tok-fn); }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      font-family: var(--sans);
+      font-size: 12px;
+      font-weight: 560;
+      color: var(--muted);
+      background: var(--panel-solid);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      opacity: 0;
+      transition: opacity 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .copy-btn svg { width: 14px; height: 14px; }
+    .code-wrap:hover .copy-btn,
+    .copy-btn:focus-visible { opacity: 1; }
+    .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .copy-btn.copied { color: #1a7f37; border-color: #1a7f37; }
+    [data-theme="dark"] .copy-btn.copied { color: #3fb950; border-color: #3fb950; }
+
     .article blockquote {
-      margin: 1.45em 0;
-      padding: 0.78em 1.18em;
-      border-left: 4px solid var(--accent);
-      border-radius: 0 18px 18px 0;
-      background: rgba(105, 88, 69, 0.075);
+      margin: 0 0 16px;
+      padding: 0 1em;
+      color: var(--muted);
+      border-left: 0.25em solid var(--line);
+    }
+
+    .article blockquote > :first-child { margin-top: 0; }
+    .article blockquote > :last-child { margin-bottom: 0; }
+
+    .markdown-alert {
+      margin: 0 0 16px;
+      padding: 10px 16px;
+      border-left: 0.25em solid var(--alert-accent, var(--accent));
+      border-radius: 6px;
       color: var(--ink);
     }
 
-    [data-theme="dark"] .article blockquote {
-      background: rgba(214, 191, 156, 0.09);
+    .markdown-alert > :last-child { margin-bottom: 0; }
+
+    .markdown-alert-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 6px;
+      font-weight: 640;
+      color: var(--alert-accent, var(--accent));
     }
 
-    .article blockquote p { margin: 0.72em 0; }
+    .markdown-alert-title svg { fill: currentColor; }
+
+    .markdown-alert-note      { --alert-accent: #0969da; background: rgba(9, 105, 218, 0.06); }
+    .markdown-alert-tip       { --alert-accent: #1a7f37; background: rgba(26, 127, 55, 0.06); }
+    .markdown-alert-important { --alert-accent: #8250df; background: rgba(130, 80, 223, 0.06); }
+    .markdown-alert-warning   { --alert-accent: #9a6700; background: rgba(154, 103, 0, 0.06); }
+    .markdown-alert-caution   { --alert-accent: #cf222e; background: rgba(207, 34, 46, 0.06); }
+
+    [data-theme="dark"] .markdown-alert-note      { --alert-accent: #4493f8; background: rgba(56, 139, 253, 0.10); }
+    [data-theme="dark"] .markdown-alert-tip       { --alert-accent: #3fb950; background: rgba(63, 185, 80, 0.10); }
+    [data-theme="dark"] .markdown-alert-important { --alert-accent: #a371f7; background: rgba(163, 113, 247, 0.10); }
+    [data-theme="dark"] .markdown-alert-warning   { --alert-accent: #d29922; background: rgba(210, 153, 34, 0.10); }
+    [data-theme="dark"] .markdown-alert-caution   { --alert-accent: #f85149; background: rgba(248, 81, 73, 0.10); }
 
     .article ul,
     .article ol {
-      margin: 1.05em 0 1.05em 1.35em;
-      padding: 0;
+      margin: 0 0 16px;
+      padding-left: 2em;
     }
 
-    .article li {
-      margin: 0.42em 0;
-      padding-left: 0.22em;
-    }
+    .article li { margin: 0.25em 0; }
+    .article li > p { margin: 16px 0; }
+    .article li > :last-child { margin-bottom: 0; }
+    .article ul ul, .article ul ol, .article ol ol, .article ol ul { margin: 0; }
+    .article li::marker { color: var(--muted); }
 
-    .article li::marker { color: var(--accent); font-weight: 700; }
+    .article .contains-task-list { padding-left: 0; }
+    .article .task-list-item { list-style: none; padding-left: 1.6em; text-indent: -1.6em; }
+    .article .task-list-item-checkbox {
+      margin: 0 0.45em 0 0;
+      vertical-align: middle;
+      accent-color: var(--accent);
+      text-indent: 0;
+    }
 
     .article hr {
+      height: 0.25em;
+      padding: 0;
+      margin: 24px 0;
+      background: var(--line);
       border: 0;
-      height: 1px;
-      margin: 2.2em 0;
-      background: linear-gradient(90deg, transparent, var(--line), transparent);
     }
 
     .article img {
-      display: block;
       max-width: 100%;
       height: auto;
-      margin: 1.45em auto;
-      border-radius: 18px;
-      border: 1px solid var(--line);
-      box-shadow: var(--shadow-soft);
+      border-radius: 6px;
+      border: 1px solid var(--line-soft);
+      background: var(--panel-solid);
+    }
+
+    .article img[src*="shields.io"],
+    .article img[alt^="badge:"] {
+      height: 20px;
+      width: auto;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      vertical-align: middle;
+      margin: 3px 5px 3px 0;
     }
 
     .article table {
-      width: 100%;
-      border-collapse: separate;
+      display: block;
+      width: max-content;
+      max-width: 100%;
+      overflow: auto;
+      margin: 0 0 16px;
+      border-collapse: collapse;
       border-spacing: 0;
-      margin: 1.45em 0;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      font-family: var(--sans);
-      font-size: 0.94rem;
-      line-height: 1.55;
+      font-size: 0.94em;
+      line-height: 1.5;
     }
 
     .article th,
     .article td {
-      padding: 0.78em 0.9em;
-      border-bottom: 1px solid var(--line);
-      border-right: 1px solid var(--line);
+      padding: 6px 13px;
+      border: 1px solid var(--line);
       vertical-align: top;
     }
 
-    .article th:last-child,
-    .article td:last-child { border-right: 0; }
-    .article tr:last-child td { border-bottom: 0; }
-
     .article th {
-      background: rgba(105, 88, 69, 0.08);
-      text-align: left;
-      font-weight: 760;
+      font-weight: 640;
+      background: var(--code-bg);
     }
 
-    [data-theme="dark"] .article th {
-      background: rgba(214, 191, 156, 0.10);
-    }
+    .article tbody tr:nth-child(2n) { background: var(--code-bg); }
 
     .frontmatter {
-      margin: 0 0 2rem;
+      margin: 0 0 1.6rem;
       padding: 1rem 1.1rem;
       border: 1px solid var(--line);
-      border-radius: 18px;
-      background: rgba(105, 88, 69, 0.055);
-      font-family: var(--sans);
-      color: var(--muted);
+      border-radius: 10px;
+      background: var(--accent-soft);
       font-size: 0.92rem;
     }
 
@@ -560,12 +713,13 @@
     }
 
     .frontmatter dt {
-      font-weight: 780;
-      color: var(--ink);
+      font-weight: 700;
+      color: var(--accent);
     }
 
     .frontmatter dd {
       margin: 0;
+      color: var(--ink);
       overflow-wrap: anywhere;
     }
 
@@ -575,12 +729,13 @@
       place-items: center;
       text-align: center;
       color: var(--muted);
-      font-family: var(--sans);
     }
 
     .empty-note h2 {
       margin: 0 0 0.6rem;
-      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      border: 0;
+      padding: 0;
+      font-size: clamp(1.6rem, 4vw, 2.6rem);
       color: var(--ink);
     }
 
@@ -594,9 +749,9 @@
       display: none;
       max-width: min(360px, calc(100vw - 40px));
       padding: 12px 14px;
-      border-radius: 16px;
-      background: var(--ink);
-      color: var(--bg-soft);
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
       box-shadow: var(--shadow);
       font-size: 0.91rem;
     }
@@ -620,7 +775,6 @@
       .side { position: static; }
       .topbar { align-items: flex-start; flex-direction: column; }
       .toolbar { justify-content: flex-start; }
-      .article-card { border-radius: 24px; }
     }
 
     @media (max-width: 640px) {
@@ -630,21 +784,22 @@
       .viewer-header { align-items: flex-start; flex-direction: column; }
       .reading-controls { width: 100%; justify-content: space-between; }
       .range { flex: 1; }
-      .article-frame { padding: 28px 18px; }
-      .article { font-size: 1rem; line-height: 1.88; }
-      .article table { display: block; overflow-x: auto; white-space: nowrap; }
+      .article-frame { padding: 28px 20px; }
+      .article .anchor { display: none; }
     }
 
     @media print {
       body { background: #fff; }
       .topbar, .side, .viewer-header, footer, .toast { display: none !important; }
+      .copy-btn, .anchor { display: none !important; }
       .app { width: 100%; padding: 0; }
       .grid { display: block; }
       .article-card { border: 0; box-shadow: none; border-radius: 0; }
       .article-frame { max-width: none; padding: 0; }
-      .article { color: #111; font-size: 11.5pt; line-height: 1.8; }
-      .article a { color: #111; }
-      .article pre { white-space: pre-wrap; border: 1px solid #ddd; background: #f7f7f7; color: #111; }
+      .article { color: #111; font-size: 11.5pt; line-height: 1.7; }
+      .article a { color: #0969da; }
+      .code-wrap { margin: 0 0 12px; }
+      .article pre { white-space: pre-wrap; border: 1px solid #ddd; background: #f6f8fa; color: #111; }
     }
   </style>
 </head>
@@ -652,10 +807,19 @@
   <div class="app">
     <header class="topbar" aria-label="Application header">
       <div class="brand">
-        <div class="mark" aria-hidden="true">M</div>
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="7.5" y="3.5" width="11" height="14" rx="2" fill="rgba(255,255,255,0.38)"/>
+            <rect x="5.5" y="6.5" width="11" height="14" rx="2" fill="#ffffff"/>
+            <path d="M8 10.5h6M8 13.5h6M8 16.5h3.5" stroke="#0969da" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
-          <h1>Markdown Viewer</h1>
-          <p>Read local .md files as clean, polished prose.</p>
+          <div class="title-row">
+            <h1>Markdown Viewer</h1>
+            <span class="version" title="Version 2.0"><span>v2.0</span></span>
+          </div>
+          <p>Markdown, beautifully read. Local, private, single-file.</p>
         </div>
       </div>
       <nav class="toolbar" aria-label="Viewer controls">
@@ -708,7 +872,7 @@
           </div>
           <div class="reading-controls">
             <span>Reader width</span>
-            <input class="range" id="widthRange" type="range" min="680" max="1040" value="820" aria-label="Reader width" />
+            <input class="range" id="widthRange" type="range" min="680" max="1040" value="860" aria-label="Reader width" />
           </div>
         </div>
 
@@ -745,7 +909,109 @@
       const metaReading = document.getElementById('metaReading');
       const toast = document.getElementById('toast');
 
-      const sampleMarkdown = `# Welcome to Markdown Viewer\n\nDrop a local Markdown file into the panel on the left, or click **Open Markdown** to choose a file. This tool renders Markdown as a clean article-style document directly in your browser.\n\n## Supported blocks\n\n- Headings, paragraphs, emphasis, links, and images\n- Ordered and unordered lists\n- Blockquotes and horizontal rules\n- Fenced code blocks\n- Basic Markdown tables\n\n> The loaded file is processed locally. Nothing is uploaded.\n\n### Example table\n\n| Feature | Status |\n| --- | --- |\n| Local file reading | Supported |\n| Clean typography | Supported |\n| Single HTML file | Supported |\n\n\`\`\`js\nconst message = \"Beautiful Markdown, rendered locally.\";\nconsole.log(message);\n\`\`\`\n`;
+      const ICON_LINK = '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="m7.775 3.275 1.25-1.25a3.5 3.5 0 1 1 4.95 4.95l-2.5 2.5a3.5 3.5 0 0 1-4.95 0 .751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018 2 2 0 0 0 2.83 0l2.5-2.5a2.002 2.002 0 0 0-2.83-2.83l-1.25 1.25a.751.751 0 0 1-1.042-.018.751.751 0 0 1-.018-1.042Zm-4.69 9.64a2 2 0 0 0 2.83 0l1.25-1.25a.751.751 0 0 1 1.042.018.751.751 0 0 1 .018 1.042l-1.25 1.25a3.5 3.5 0 1 1-4.95-4.95l2.5-2.5a3.5 3.5 0 0 1 4.95 0 .751.751 0 0 1-.018 1.042.751.751 0 0 1-1.042.018 2 2 0 0 0-2.83 0l-2.5 2.5a2 2 0 0 0 0 2.83Z"></path></svg>';
+      const ICON_COPY = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M0 6.75C0 5.784.784 5 1.75 5h1.5a.75.75 0 0 1 0 1.5h-1.5a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-1.5a.75.75 0 0 1 1.5 0v1.5A1.75 1.75 0 0 1 9.25 16h-7.5A1.75 1.75 0 0 1 0 14.25Z"></path><path d="M5 1.75C5 .784 5.784 0 6.75 0h7.5C15.216 0 16 .784 16 1.75v7.5A1.75 1.75 0 0 1 14.25 11h-7.5A1.75 1.75 0 0 1 5 9.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .138.112.25.25.25h7.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"></path></svg>';
+      const ICON_CHECK = '<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z"></path></svg>';
+
+      const ALERTS = {
+        note:      { label: 'Note',      icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8Zm8-6.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM6.5 7.75A.75.75 0 0 1 7.25 7h1a.75.75 0 0 1 .75.75v2.75h.25a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1 0-1.5h.25v-2h-.25a.75.75 0 0 1-.75-.75ZM8 6a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>' },
+        tip:       { label: 'Tip',       icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 1.5c-2.363 0-4 1.69-4 3.75 0 .984.424 1.625.984 2.304l.214.253c.223.264.47.556.673.86.284.426.546.91.621 1.48a.75.75 0 0 1-1.484.198c-.037-.282-.16-.547-.382-.88a8.906 8.906 0 0 0-.567-.7c-.067-.08-.137-.16-.207-.245C3.36 7.989 2.75 7.041 2.75 5.25a4.25 4.25 0 0 1 8.5 0c0 1.79-.609 2.739-1.305 3.575-.07.084-.14.165-.207.245-.219.258-.41.486-.567.7-.222.333-.345.598-.382.88a.75.75 0 1 1-1.484-.198c.075-.57.337-1.054.621-1.48.203-.304.45-.596.673-.86l.214-.253c.56-.679.984-1.32.984-2.304 0-2.06-1.637-3.75-4-3.75ZM5.75 12h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM6 15.25a.75.75 0 0 1 .75-.75h2.5a.75.75 0 0 1 0 1.5h-2.5a.75.75 0 0 1-.75-.75Z"></path></svg>' },
+        important: { label: 'Important', icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M0 1.75C0 .784.784 0 1.75 0h12.5C15.216 0 16 .784 16 1.75v9.5A1.75 1.75 0 0 1 14.25 13H8.06l-2.573 2.573A1.458 1.458 0 0 1 3 14.543V13H1.75A1.75 1.75 0 0 1 0 11.25Zm1.75-.25a.25.25 0 0 0-.25.25v9.5c0 .138.112.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.749.749 0 0 1 .53-.22h6.5a.25.25 0 0 0 .25-.25v-9.5a.25.25 0 0 0-.25-.25Zm7 2.25v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM8 9a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>' },
+        warning:   { label: 'Warning',   icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>' },
+        caution:   { label: 'Caution',   icon: '<svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.47.22A.749.749 0 0 1 5 0h6c.199 0 .389.079.53.22l4.25 4.25c.141.14.22.331.22.53v6a.749.749 0 0 1-.22.53l-4.25 4.25A.749.749 0 0 1 11 16H5a.749.749 0 0 1-.53-.22L.22 11.53A.749.749 0 0 1 0 11V5c0-.199.079-.389.22-.53Zm.84 1.28L1.5 5.31v5.38l3.81 3.81h5.38l3.81-3.81V5.31L10.69 1.5ZM8 4a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 8 4Zm0 8a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"></path></svg>' }
+      };
+
+      const LANG_ALIASES = {
+        js: 'js', javascript: 'js', node: 'js', jsx: 'js', mjs: 'js', cjs: 'js',
+        ts: 'js', typescript: 'js', tsx: 'js',
+        json: 'json', json5: 'json', jsonc: 'json',
+        py: 'python', python: 'python',
+        sh: 'shell', bash: 'shell', shell: 'shell', zsh: 'shell', console: 'shell',
+        css: 'css', scss: 'css', less: 'css'
+      };
+
+      const LANG_CFG = {
+        js:     { line: ['//'], block: [['/*', '*/']], strings: ['"', "'", '`'] },
+        python: { line: ['#'],  block: [],             strings: ['"', "'"] },
+        shell:  { line: ['#'],  block: [],             strings: ['"', "'"] },
+        css:    { line: [],     block: [['/*', '*/']], strings: ['"', "'"] },
+        json:   { line: [],     block: [],             strings: ['"'] }
+      };
+
+      const LANG_WORDS = {
+        js: {
+          kw: 'await async break case catch class const continue debugger default delete do else export extends finally for from function get if import in instanceof let new of return set static super switch this throw try typeof var void while with yield as',
+          lit: 'true false null undefined NaN Infinity',
+          bi: 'console window document Math JSON Object Array String Number Boolean Promise Symbol Map Set WeakMap WeakSet RegExp Date Error parseInt parseFloat require module exports'
+        },
+        python: {
+          kw: 'and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield match case',
+          lit: 'True False None NotImplemented Ellipsis',
+          bi: 'print len range int str float list dict set tuple bool type isinstance enumerate zip map filter open self super'
+        },
+        shell: {
+          kw: 'if then else elif fi for while until do done case esac in function return export local readonly declare echo cd exit source alias unset set',
+          lit: 'true false',
+          bi: ''
+        },
+        css:  { kw: '', lit: '', bi: '' },
+        json: { kw: '', lit: 'true false null', bi: '' }
+      };
+
+      const LANG_SETS = {};
+      Object.keys(LANG_CFG).forEach(lang => {
+        const w = LANG_WORDS[lang] || { kw: '', lit: '', bi: '' };
+        LANG_SETS[lang] = {
+          kw: new Set(w.kw ? w.kw.split(' ') : []),
+          lit: new Set(w.lit ? w.lit.split(' ') : []),
+          bi: new Set(w.bi ? w.bi.split(' ') : [])
+        };
+      });
+
+      const sampleMarkdown = [
+        '# Markdown Viewer',
+        '',
+        'ローカルの **Markdown** を、GitHub のように美しく表示します。左のパネルにファイルをドロップするか、**Open Markdown** から開いてください。処理はすべてブラウザの中で完結します。',
+        '',
+        '> [!NOTE]',
+        '> これはサンプル文書です。実際の `.md` ファイルを開くと差し替わります。',
+        '',
+        '## 主な機能 / Features',
+        '',
+        '- 見出し・段落・**強調**・*斜体*・~~取り消し線~~・[リンク](https://github.com)',
+        '- 表・引用・コードブロック・画像',
+        '- タスクリストと GitHub 風アラート',
+        '',
+        '### タスクリスト / Task list',
+        '',
+        '- [x] 単一 HTML ファイルで動作',
+        '- [x] 外部依存ゼロ・オフライン完結',
+        '- [ ] あなたの `.md` を開いてみる',
+        '',
+        '### テーブル / Table',
+        '',
+        '| 機能 | 状態 |',
+        '| --- | :---: |',
+        '| シンタックスハイライト | ✅ |',
+        '| コードのコピー | ✅ |',
+        '| ライト / ダークモード | ✅ |',
+        '',
+        '### コード / Code',
+        '',
+        '```js',
+        '// Render Markdown beautifully, fully offline.',
+        'function greet(name) {',
+        '  const message = `Hello, ${name}!`;',
+        '  console.log(message);',
+        '  return message;',
+        '}',
+        '',
+        'greet("Markdown");',
+        '```',
+        '',
+        '> [!TIP]',
+        '> 右上の **Dark Mode** で配色を切り替えられます。コードブロックにカーソルを乗せると、右上にコピーボタンが現れます。'
+      ].join('\n');
 
       let activeFileName = 'Sample document';
       let debounceTimer = null;
@@ -785,6 +1051,86 @@
         return slug;
       }
 
+      function highlightCode(code, lang) {
+        const key = LANG_ALIASES[lang];
+        const cfg = key && LANG_CFG[key];
+        if (!cfg || code.length > 20000) return escapeHtml(code);
+        const sets = LANG_SETS[key];
+        const reWord = /[A-Za-z_$][\w$]*/y;
+        const reNum = /(?:0[xX][0-9a-fA-F]+|0[bB][01]+|\d[\d_]*\.?\d*(?:[eE][+-]?\d+)?)/y;
+        const n = code.length;
+        let out = '';
+        let i = 0;
+        const span = (cls, a, b) => `<span class="tok-${cls}">${escapeHtml(code.slice(a, b))}</span>`;
+
+        while (i < n) {
+          const c = code[i];
+
+          const lc = cfg.line.find(s => code.startsWith(s, i));
+          if (lc) {
+            let j = code.indexOf('\n', i);
+            if (j < 0) j = n;
+            out += span('comment', i, j);
+            i = j;
+            continue;
+          }
+
+          const bc = cfg.block.find(pair => code.startsWith(pair[0], i));
+          if (bc) {
+            let j = code.indexOf(bc[1], i + bc[0].length);
+            j = j < 0 ? n : j + bc[1].length;
+            out += span('comment', i, j);
+            i = j;
+            continue;
+          }
+
+          if (cfg.strings.includes(c)) {
+            let j = i + 1;
+            while (j < n) {
+              if (code[j] === '\\') { j += 2; continue; }
+              if (code[j] === c) { j++; break; }
+              if (code[j] === '\n' && c !== '`') break;
+              j++;
+            }
+            out += span('string', i, j);
+            i = j;
+            continue;
+          }
+
+          if (c >= '0' && c <= '9' && !/[\w$]/.test(code[i - 1] || '')) {
+            reNum.lastIndex = i;
+            const m = reNum.exec(code);
+            if (m && m.index === i) {
+              out += span('number', i, i + m[0].length);
+              i += m[0].length;
+              continue;
+            }
+          }
+
+          if (/[A-Za-z_$]/.test(c)) {
+            reWord.lastIndex = i;
+            const m = reWord.exec(code);
+            const word = m[0];
+            const end = i + word.length;
+            if (sets.kw.has(word)) out += span('keyword', i, end);
+            else if (sets.lit.has(word)) out += span('literal', i, end);
+            else if (sets.bi.has(word)) out += span('builtin', i, end);
+            else {
+              let k = end;
+              while (code[k] === ' ' || code[k] === '\t') k++;
+              if (code[k] === '(') out += span('fn', i, end);
+              else out += escapeHtml(word);
+            }
+            i = end;
+            continue;
+          }
+
+          out += escapeHtml(c);
+          i++;
+        }
+        return out;
+      }
+
       function renderInline(input) {
         let text = String(input ?? '');
         const codeTokens = [];
@@ -796,10 +1142,17 @@
 
         let html = escapeHtml(text);
 
+        const tagTokens = [];
+        const stashTag = (tagHtml) => {
+          const id = tagTokens.length;
+          tagTokens.push(tagHtml);
+          return `\uE002TAG${id}\uE003`;
+        };
+
         html = html.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, alt, src, title) => {
           const safe = sanitizeUrl(src, 'image');
           const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
-          return `<img src="${escapeAttr(safe)}" alt="${escapeAttr(alt)}"${titleAttr}>`;
+          return stashTag(`<img src="${escapeAttr(safe)}" alt="${escapeAttr(alt)}"${titleAttr}>`);
         });
 
         html = html.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;([^&]*)&quot;)?\)/g, (_, label, href, title) => {
@@ -807,13 +1160,13 @@
           const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
           const external = safe.startsWith('http://') || safe.startsWith('https://');
           const rel = external ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${escapeAttr(safe)}"${titleAttr}${rel}>${label}</a>`;
+          return `${stashTag(`<a href="${escapeAttr(safe)}"${titleAttr}${rel}>`)}${label}</a>`;
         });
 
-        html = html.replace(/(^|[\s>])((?:https?:\/\/)[^\s<]+)/g, (match, lead, url) => {
+        html = html.replace(/(^|[^\w"'=])((?:https?:\/\/)[^\s<]+)/g, (match, lead, url) => {
           const clean = url.replace(/[),.;:!?]+$/, '');
           const trailing = url.slice(clean.length);
-          return `${lead}<a href="${escapeAttr(clean)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clean)}</a>${escapeHtml(trailing)}`;
+          return `${lead}${stashTag(`<a href="${escapeAttr(clean)}" target="_blank" rel="noopener noreferrer">${escapeHtml(clean)}</a>`)}${escapeHtml(trailing)}`;
         });
 
         html = html
@@ -822,6 +1175,10 @@
           .replace(/~~([^~]+?)~~/g, '<del>$1</del>')
           .replace(/(^|[^*])\*([^*\n]+?)\*/g, '$1<em>$2</em>')
           .replace(/(^|[^_])_([^_\n]+?)_/g, '$1<em>$2</em>');
+
+        tagTokens.forEach((token, i) => {
+          html = html.split(`\uE002TAG${i}\uE003`).join(token);
+        });
 
         codeTokens.forEach((token, i) => {
           html = html.split(`\uE000INLINECODE${i}\uE001`).join(token);
@@ -881,7 +1238,8 @@
           const fence = line.match(/^\s*(```|~~~)\s*([^`]*)\s*$/);
           if (fence) {
             const marker = fence[1];
-            const lang = fence[2] ? ` data-language="${escapeAttr(fence[2].trim())}"` : '';
+            const info = fence[2] ? fence[2].trim() : '';
+            const langName = info ? info.split(/\s+/)[0] : '';
             const code = [];
             i++;
             while (i < lines.length && !new RegExp(`^\\s*${marker}\\s*$`).test(lines[i])) {
@@ -889,7 +1247,8 @@
               i++;
             }
             if (i < lines.length) i++;
-            out.push(`<pre${lang}><code>${escapeHtml(code.join('\n'))}</code></pre>`);
+            const langAttr = langName ? ` data-language="${escapeAttr(langName)}"` : '';
+            out.push(`<pre${langAttr}><code>${highlightCode(code.join('\n'), langName.toLowerCase())}</code></pre>`);
             continue;
           }
 
@@ -898,7 +1257,7 @@
             const level = heading[1].length;
             const body = renderInline(heading[2]);
             const id = slugify(heading[2], usedSlugs);
-            out.push(`<h${level} id="${escapeAttr(id)}">${body}</h${level}>`);
+            out.push(`<h${level} id="${escapeAttr(id)}"><a class="anchor" href="#${escapeAttr(id)}" aria-label="Permalink to this section">${ICON_LINK}</a>${body}</h${level}>`);
             i++;
             continue;
           }
@@ -911,11 +1270,20 @@
 
           if (/^\s*>/.test(line)) {
             const quote = [];
-            while (i < lines.length && (/^\s*>/.test(lines[i]) || /^\s*$/.test(lines[i]))) {
+            while (i < lines.length && /^\s*>/.test(lines[i])) {
               quote.push(lines[i].replace(/^\s*>\s?/, ''));
               i++;
             }
-            out.push(`<blockquote>${parseBlocks(quote.join('\n'))}</blockquote>`);
+            const quoteText = quote.join('\n');
+            const alert = quoteText.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(?:\n([\s\S]*))?$/i);
+            if (alert) {
+              const type = alert[1].toLowerCase();
+              const meta = ALERTS[type];
+              const body = parseBlocks(alert[2] || '');
+              out.push(`<div class="markdown-alert markdown-alert-${type}"><p class="markdown-alert-title">${meta.icon}<span>${meta.label}</span></p>${body}</div>`);
+            } else {
+              out.push(`<blockquote>${parseBlocks(quoteText)}</blockquote>`);
+            }
             continue;
           }
 
@@ -944,13 +1312,22 @@
             const ordered = /^\d/.test(listMatch[1]);
             const tag = ordered ? 'ol' : 'ul';
             const items = [];
+            let hasTask = false;
             while (i < lines.length) {
               const m = lines[i].match(/^\s*((?:[-*+])|(?:\d+[.)]))\s+(.+)$/);
               if (!m || /^\d/.test(m[1]) !== ordered) break;
-              items.push(`<li>${renderInline(m[2])}</li>`);
+              const taskM = !ordered && m[2].match(/^\[([ xX])\](?:\s+(.*))?$/);
+              if (taskM) {
+                hasTask = true;
+                const checked = taskM[1].toLowerCase() === 'x' ? ' checked' : '';
+                items.push(`<li class="task-list-item"><input class="task-list-item-checkbox" type="checkbox" disabled${checked}>${renderInline(taskM[2] || '')}</li>`);
+              } else {
+                items.push(`<li>${renderInline(m[2])}</li>`);
+              }
               i++;
             }
-            out.push(`<${tag}>${items.join('')}</${tag}>`);
+            const cls = hasTask ? ' class="contains-task-list"' : '';
+            out.push(`<${tag}${cls}>${items.join('')}</${tag}>`);
             continue;
           }
 
@@ -961,7 +1338,7 @@
             const startsBlock = /^\s*$/.test(next)
               || /^\s*(```|~~~)/.test(next)
               || /^(#{1,6})\s+/.test(next)
-              || /^\s{0,3}([-*_])(?:\s*\2){2,}\s*$/.test(next)
+              || /^\s{0,3}([-*_])(?:\s*\1){2,}\s*$/.test(next)
               || /^\s*>/.test(next)
               || /^\s*((?:[-*+])|(?:\d+[.)]))\s+/.test(next)
               || (i + 1 < lines.length && next.includes('|') && isTableSeparator(lines[i + 1]));
@@ -991,9 +1368,49 @@
         return { chars, headings, reading };
       }
 
+      function enhanceCodeBlocks() {
+        preview.querySelectorAll('pre').forEach(pre => {
+          if (pre.parentElement && pre.parentElement.classList.contains('code-wrap')) return;
+          const wrap = document.createElement('div');
+          wrap.className = 'code-wrap';
+          pre.parentNode.insertBefore(wrap, pre);
+          wrap.appendChild(pre);
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-btn';
+          btn.innerHTML = `${ICON_COPY}<span>Copy</span>`;
+          btn.addEventListener('click', async () => {
+            const codeEl = pre.querySelector('code');
+            const text = codeEl ? codeEl.textContent : pre.textContent;
+            try {
+              await navigator.clipboard.writeText(text);
+            } catch (err) {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              ta.remove();
+            }
+            btn.classList.add('copied');
+            btn.innerHTML = `${ICON_CHECK}<span>Copied!</span>`;
+            window.clearTimeout(btn._timer);
+            btn._timer = window.setTimeout(() => {
+              btn.classList.remove('copied');
+              btn.innerHTML = `${ICON_COPY}<span>Copy</span>`;
+            }, 1600);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
       function render(markdown, fileName = activeFileName) {
         const html = parseBlocks(markdown);
         preview.innerHTML = html || `<div class="empty-note"><div><h2>No content</h2><p>Open a Markdown file or paste Markdown source to preview it here.</p></div></div>`;
+        enhanceCodeBlocks();
         sourceEditor.value = markdown;
         activeFileName = fileName;
         currentName.textContent = fileName || 'Untitled document';
